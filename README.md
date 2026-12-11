@@ -4,6 +4,26 @@ This isolated lab uses vLLM-Metal **0.33.0**, the official compatible vLLM core,
 
 The existing `~/.venv-vllm-metal`, Qwen3.5-9B model, launch commands, and Hugging Face cache are preserved. This lab keeps its own environment, model copies, caches, downloads, and results. Benchmark servers listen only at **127.0.0.1:8011** and stop after each block. Nothing is configured to start at login.
 
+## Does token agreement tell us anything about answer quality?
+
+`python3 quality.py agreement` replays 96 archived weight-test requests without a GPU. Matching by repeat, request ID and input token hash gives 48 pairs across the outer and inner server blocks. **48/48 pairs matched exactly, but eight distinct inputs produced just one distinct 64-token continuation.** The repetitive timing task offers little evidence about quality.
+
+The new paired test asks for one of four randomly assigned values. The requested key rotates across positions, with eight requests per key. The scorer strips surrounding whitespace and requires an exact answer. Each server gets the same 32 synthetic prompts. A short extraction task does not measure general model quality.
+
+1. On the prepared Mac, start `bash serve_local.sh 4`. Once ready, run the first collection command in another terminal.
+2. Stop that server and start `bash serve_local.sh 8`. Run the second collection and compare.
+
+```sh
+python3 quality.py collect q4 q4.jsonl
+python3 quality.py collect q8 q8.jsonl
+python3 quality.py compare q4.jsonl q8.jsonl
+python3 -m unittest test_quality
+```
+
+Each trial file must be new. Labels are operator-supplied because both servers advertise the same alias. Keep each launch log. A failed collection leaves a partial file that the paired scorer rejects. Compare only complete runs. The per-request times include connection setup and are outside the original throughput study.
+
+**Verification boundary.** The collector and scorer ran against a separate Linux CPU server with Qwen2.5-0.5B-Instruct IQ4_XS (32/32). This is an integration check and suggests the test may be easy. No new Metal quality scores are claimed. The timing data below remains unchanged.
+
 ## Results and records
 
 The completed run is in `results/controlled-run-01/`. Read the [results report](results/controlled-run-01/REPORT.md) or [per-trial CSV](results/controlled-run-01/results.csv), and each block includes raw request JSONL, metrics, exact launch/client commands, startup logs, and before/after machine state. The separate `results/smoke/` is an excluded smoke test. The earlier `results/controlled-run/` records an aborted start caused by the smoke test's closing socket; no measurements were taken there.

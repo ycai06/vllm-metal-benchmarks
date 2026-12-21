@@ -129,3 +129,7 @@ The suite checks available memory before startup and during trials, stops its ow
 ## Repository export
 
 The original lab remains on the measured Mac. This copy includes scripts, validated request records, reports, and provenance. Absolute local paths in historical records are replaced with `<LAB>`, `<HOME>`, or `<TMP>`; timing, token IDs, prompt hashes, and measurements are unchanged. Historical command JSON is evidence of the original run; use the supplied scripts for runnable commands on a new checkout. Virtual environments, caches, downloads, model weights, and the private preserved-file inventory are excluded. See [publication notes](provenance/publication-notes.md) and [next experiments](docs/next-experiments.md).
+
+## License
+
+MIT, see [LICENSE](LICENSE).
